@@ -1,5 +1,11 @@
 from abc import ABC, abstractmethod
-#Write your code here
+from products.food_package import (
+    Box,
+    Bottle,
+    FoodPackage,
+    Glass,
+    Wrapping,
+)
 
 class Product(ABC):
     def __init__(self,id:str,name:str,price:float):
@@ -11,8 +17,9 @@ class Product(ABC):
         return f"Product - Type: {self.type()}, Name: {self.name}, Id: {self.id} , Price: {self.price} , {self.foodPackage().describe()}."   
     
     @abstractmethod
-    def type(self) -> str:
+    def type(self) -> str: #la clase hija que herede define producto y método
         pass
+    
     @abstractmethod
     def foodPackage(self)->FoodPackage:
         pass  
@@ -21,18 +28,30 @@ class Hamburger(Product):
     def __init__(self,id:str,name:str,price:float):
         super().__init__(id,name,price)
     def type(self) -> str:
-        return "Hamburguesa"
+        return "Hamburguer"
     def foodPackage(self) -> FoodPackage:
         return Wrapping()
         
 class Soda(Product):
-    #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+    def type(self) -> str:
+        return "Soda"
+    def foodPackage(self) -> FoodPackage:
+        return Bottle()
 
 class Drink(Product):
-    #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+    def type(self) -> str:
+        return "Drink"
+    def foodPackage(self) -> FoodPackage:
+        return Glass()
 
 class HappyMeal(Product):
-    #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+    def type(self) -> str:
+        return "HappyMeal"
+    def foodPackage(self) -> FoodPackage:
+        return Box()
