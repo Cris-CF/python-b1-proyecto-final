@@ -1,5 +1,5 @@
-from users import * #user.py (?)
-from products import * #product(?)
+from users import *
+from products import *
 
 class Order: 
   def __init__(self, cashier:Cashier, customer:Customer):
@@ -14,7 +14,7 @@ class Order:
     total = 0.0
     for product in self.products:
       total += product.price
-      return round(total,2)
+    return round(total,2)
   
   def show(self):    
     print("Hello : "+self.customer.describe())
