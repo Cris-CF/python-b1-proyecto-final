@@ -18,7 +18,6 @@ class Wrapping(FoodPackage):
   def material(self) -> str:
     return 'Aluminium'
    
-
 class Bottle(FoodPackage):  
   def pack(self) -> str:
     return 'Bottle'

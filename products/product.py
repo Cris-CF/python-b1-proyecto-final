@@ -28,7 +28,7 @@ class Hamburger(Product):
     def __init__(self,id:str,name:str,price:float):
         super().__init__(id,name,price)
     def type(self) -> str:
-        return "Hamburguer"
+        return "Hamburger"
     def foodPackage(self) -> FoodPackage:
         return Wrapping()
         
@@ -52,6 +52,6 @@ class HappyMeal(Product):
     def __init__(self,id:str,name:str,price:float):
         super().__init__(id,name,price)
     def type(self) -> str:
-        return "HappyMeal"
+        return "happyMeal"
     def foodPackage(self) -> FoodPackage:
         return Box()

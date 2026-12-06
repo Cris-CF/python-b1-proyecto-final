@@ -8,7 +8,8 @@ products/
         food_package.py
         product.py
 
-El módulo food_package.py contendrá una clase abstracta denominada 'FoodPackage' con dos funciones abstractas: 'def pack(self)  -> str ' y 'def material(self) -> str '. Esta clase nos permite crear un tipo específico de paquete o envoltura dependiendo del tipo de alimento a empacar, por ejemplo:
+El módulo food_package.py contendrá una clase abstracta denominada 'FoodPackage' con dos funciones abstractas: 'def pack(self)  -> str ' y 'def material(self) -> str '. 
+Esta clase nos permite crear un tipo específico de paquete o envoltura dependiendo del tipo de alimento a empacar, por ejemplo:
 
 Un vaso de soda puede ser empacado en un paquete tipo vaso y el material puede ser cartón. 
 Una hamburguesa puede ser empacada en un paquete tipo envoltura de papel y el material puede ser aluminio.
@@ -67,7 +68,9 @@ sodas.csv: Información de los diferentes tipos de gaseosas.
 hamburgers.csv: Información de los diferentes tipos de hamburguesas.
 happyMeal.csv: Información de los diferentes tipos de happy meals.
 
-El módulo 'converter.py' contendrá una clase denominada ‘Converter’ con una función abstracta para convertir las filas de un Data Frame en instancias de objetos. La función sería ‘def convert(self, dataFrame, *args) -> list’. Adicionalmente esta clase debe incluir un método que permite imprimir la información de los objetos ‘def print(self, list)’. En el mismo módulo se deberán incluir las implementaciones específicas que permitan leer los archivos en formato CSV y convertir sus filas en objetos de cada clase utilizando los paquetes product y users.
+El módulo 'converter.py' contendrá una clase denominada ‘Converter’ con una función abstracta para convertir las filas de un Data Frame en instancias de objetos. 
+La función sería ‘def convert(self, dataFrame, *args) -> list’. Adicionalmente esta clase debe incluir un método que permite imprimir la información de los objetos ‘def print(self, list)’. 
+En el mismo módulo se deberán incluir las implementaciones específicas que permitan leer los archivos en formato CSV y convertir sus filas en objetos de cada clase utilizando los paquetes product y users.
 
 Implementar un paquete llamado 'orders' que tiene un módulo 'order.py', con la siguiente estructura:
 
@@ -75,7 +78,9 @@ orders/
         __init__.py
         order.py
 
-El módulo 'order.py' contendrá una clase denominada ‘Order’ con un constructor ‘def __init__(self, cashier:Cashier, customer:Customer):’, el cual permite inicializar la clase con los datos del cajero, del cliente y la lista de productos vacía por defecto. Además, debe incluir tres funciones para agregar productos, calcular el total de la orden solicitada y mostrar la información de la orden que está siendo procesada. Las funciones son ‘def add(self, product: Product)', ' def calculateTotal(self) -> float' y ‘def show(self)’, respectivamente.
+El módulo 'order.py' contendrá una clase denominada ‘Order’ con un constructor ‘def __init__(self, cashier:Cashier, customer:Customer):’, el cual permite inicializar la clase con los datos del cajero, del cliente y la lista de productos vacía por defecto. 
+Además, debe incluir tres funciones para agregar productos, calcular el total de la orden solicitada y mostrar la información de la orden que está siendo procesada. 
+Las funciones son ‘def add(self, product: Product)', ' def calculateTotal(self) -> float' y ‘def show(self)’, respectivamente.
 
 Finalmente tendremos una clase principal que se llamará ‘PrepareOrder’ en la cual se deberá realizar una implementación que permita integrar los diferentes módulos empleados para leer los archivos en formato CSV y convertirlos en objetos. La implementación de esta clase es libre, es decir, no indicaremos las funciones que debe contener, pero la funcionalidad de la clase debe permitir crear una opción de menú que permita buscar los clientes, los cajeros y los productos para finalmente crear una orden. 
 
@@ -101,11 +106,161 @@ f.	Agregar productos: Utilizar la instancia la clase 'Order', del paso c y llama
 
 
 """
-#Write your code here
-from users import *
+from datetime import datetime
+import pandas as pd
+from orders import Order
+from products import Drink, Hamburger, HappyMeal, Soda
+from users import Cashier, Customer
+from util import *
 
-    
-class PrepareOrder:
- #Write your code here
- pass
 
+class PrepareOrder: #Clase principal que gestiona el pedido
+
+    def __init__(self): # lee los csv desde el directorio 'data'
+        df_cashiers = CSVFileManager("data/cashiers.csv").read()
+        df_customers = CSVFileManager("data/customers.csv").read()
+        df_hamburgers = CSVFileManager("data/hamburgers.csv").read()
+        df_sodas = CSVFileManager("data/sodas.csv").read()
+        df_drinks = CSVFileManager("data/drinks.csv").read()
+        df_happy_meals = CSVFileManager("data/happyMeal.csv").read()
+
+        # Punto 2: conversión de DataFrames a listas de objetos
+        cashier_converter = CashierConverter()
+        self.cashiers = cashier_converter.convert(df_cashiers)
+        cashier_converter.print(self.cashiers)
+
+        customer_converter = CustomerConverter()
+        self.customers = customer_converter.convert(df_customers)
+        customer_converter.print(self.customers)
+
+        product_converter = ProductConverter()
+        hamburgers = product_converter.convert(df_hamburgers, Hamburger)
+        sodas = product_converter.convert(df_sodas, Soda)
+        drinks = product_converter.convert(df_drinks, Drink)
+        happy_meals = product_converter.convert(df_happy_meals, HappyMeal)
+
+        self.products = hamburgers + sodas + drinks + happy_meals
+        product_converter.print(self.products)
+
+    # localizamos cajero por dni, si introduce '0' vuelve al menú:
+    def find_cashier_by_dni(self) -> Cashier: 
+        while True:
+            dni = input(
+                "Introduce DNI cashier (press 0 to go back to the menu): "
+            # nos aseguramos que no haya espacios que puedan dar error:
+            ).strip() 
+            if dni == "0": 
+                print("Operation cancelled.")
+                break # sale del bucle
+            for cashier in self.cashiers:
+                if cashier.dni == dni:
+                    print(cashier.describe())
+                    return cashier
+            print("Cashier not found. Try again.")
+
+    # localizamos cliente por dni, si introduce '0' vuelve al menú:
+    def find_customer_by_dni(self) -> Customer:
+        while True:
+            dni = input(
+                "Introduce customer DNI (0 to go back to the menu): "
+            ).strip()
+            if dni == "0": 
+                print("Operation cancelled.")
+                break
+            for customer in self.customers:
+                if customer.dni == dni:
+                    print(customer.describe()) 
+                    return customer
+            print("Customer not found. Try again.")
+
+    def show_products(self):
+        """ muestra todos los productos con sus atributos"""
+        print("Product list:")
+        for product in self.products:
+            print(product.describe())
+
+    def select_products(self) -> list:
+        """Permite seleccionar uno o varios productos por su ID."""
+        selected_products = []
+        while True:
+            product_id = input(
+                "Introduce product id (0 to finish selection): "
+            ).strip().upper()
+            if product_id == "0":
+                # Sale del bucle y devuelve la lista a prepare_order:
+                break
+
+            found_product = ""
+            for product in self.products:
+                if product.id.upper() == product_id:
+                    found_product = product
+                    break
+
+            if found_product != "":
+                print(found_product.describe())
+                selected_products.append(found_product)
+            else:
+                print("Product not found. Try again.")
+                continue
+
+            answer = input(
+                "Do you want to add another product?: "
+            ).strip().lower()
+            if answer not in ("yes", "y", "si", "sí", "ok", "vale"):
+                # Finaliza la selección para calcular el total y volver al menú
+                break
+
+        return selected_products
+
+    def prepare_order(self):
+        """Ejecuta el flujo completo de la orden"""
+        cashier = self.find_cashier_by_dni()
+        if cashier == "":
+            return
+
+        customer = self.find_customer_by_dni()
+        if customer == "":
+            return
+
+        order = Order(cashier, customer)
+
+        self.show_products()
+        selected_products = self.select_products()
+        if not selected_products:
+            print("No products selected. Order cancelled.")
+            return
+
+        for product in selected_products:
+            order.add(product)
+
+        order.show()
+
+    def menu(self):
+        """Muestra el menú principal hasta que el usuario decida salir."""
+        while True:
+            print("--- MENU ---")
+            print("1. New order")
+            print("2. Search cashier by DNI")
+            print("3. Search customer by DNI")
+            print("4. Show products")
+            print("0. Exit")
+
+            option = input("Select an option: ").strip()
+            if option == "1":
+                self.prepare_order()
+            elif option == "2":
+                self.find_cashier_by_dni()
+            elif option == "3":
+                self.find_customer_by_dni()
+            elif option == "4":
+                self.show_products()
+            elif option == "0":
+                print("Goodbye!")
+                break
+            else:
+                print("Invalid option. Try again.")
+
+
+if __name__ == "__main__":
+    app = PrepareOrder()
+    app.menu()
