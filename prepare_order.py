@@ -114,9 +114,15 @@ from users import Cashier, Customer
 from util import *
 
 
-class PrepareOrder: #Clase principal que gestiona el pedido
+class PrepareOrder:
+    """Clase principal que coordina la lectura de datos y la toma de pedidos.
 
-    def __init__(self): # lee los csv desde el directorio 'data'
+    Siguiendo los principios de modularidad y bajo acoplamiento, delega 
+    la lectura de CSV, la conversión de objetos y el cálculo de órdenes 
+    a sus respectivos paquetes """
+
+    def __init__(self):  
+        #lee los csv desde el directorio 'data' y los convierte en objetos
         df_cashiers = CSVFileManager("data/cashiers.csv").read()
         df_customers = CSVFileManager("data/customers.csv").read()
         df_hamburgers = CSVFileManager("data/hamburgers.csv").read()
@@ -142,31 +148,35 @@ class PrepareOrder: #Clase principal que gestiona el pedido
         self.products = hamburgers + sodas + drinks + happy_meals
         product_converter.print(self.products)
 
-    # localizamos cajero por dni, si introduce '0' vuelve al menú:
-    def find_cashier_by_dni(self) -> Cashier: 
+    def find_cashier_by_dni(self) -> Cashier:
+        """Busca cashier por DNI; devuelve '' si se cancela con '0'.
+        Según el apartado 4d, input() devuelve siempre una cadena de texto,
+        por lo que se usa strip() para limpiar espacios antes de comparar.
+        """
         while True:
             dni = input(
                 "Introduce DNI cashier (press 0 to go back to the menu): "
-            # nos aseguramos que no haya espacios que puedan dar error:
-            ).strip() 
-            if dni == "0": 
+            ).strip()
+            if dni == "0":
                 print("Operation cancelled.")
-                break # sale del bucle
+                return '' # sale del bucle
             for cashier in self.cashiers:
                 if cashier.dni == dni:
                     print(cashier.describe())
                     return cashier
             print("Cashier not found. Try again.")
 
-    # localizamos cliente por dni, si introduce '0' vuelve al menú:
     def find_customer_by_dni(self) -> Customer:
+        """Busca un cliente por DNI; devuelve '' si se cancela con '0'.
+        Utiliza un bucle while True para repetir la consulta hasta encontrar 
+        una coincidencia o recibir '0' para volver al menu """
         while True:
             dni = input(
                 "Introduce customer DNI (0 to go back to the menu): "
             ).strip()
-            if dni == "0": 
+            if dni == "0":
                 print("Operation cancelled.")
-                break
+                return ''
             for customer in self.customers:
                 if customer.dni == dni:
                     print(customer.describe()) 
@@ -174,13 +184,17 @@ class PrepareOrder: #Clase principal que gestiona el pedido
             print("Customer not found. Try again.")
 
     def show_products(self):
-        """ muestra todos los productos con sus atributos"""
+        """ muestra todos los productos y sus especificaciones"""
         print("Product list:")
         for product in self.products:
             print(product.describe())
 
     def select_products(self) -> list:
-        """Permite seleccionar uno o varios productos por su ID."""
+        """Permite seleccionar varios productos introduciendo su ID hasta
+    que el usuario decida finalizar pulsando 0.
+    Utiliza estructuras de control para recorrer los productos, comprobar 
+    si existe el ID introducido y gestionar la selección mediante break y 
+    continue """
         selected_products = []
         while True:
             product_id = input(
@@ -200,20 +214,38 @@ class PrepareOrder: #Clase principal que gestiona el pedido
                 print(found_product.describe())
                 selected_products.append(found_product)
             else:
-                print("Product not found. Try again.")
+                print("Product not found. Try again or press 0 to finish")
                 continue
 
             answer = input(
-                "Do you want to add another product?: "
+                "Please type a code if you want to add another product or press 0 to exit: "
             ).strip().lower()
-            if answer not in ("yes", "y", "si", "sí", "ok", "vale"):
+            if answer == "0":
                 # Finaliza la selección para calcular el total y volver al menú
                 break
+            else:
+                print("Please type a correct product code or press 0 to exit")
 
         return selected_products
 
+    def save_order(self, order):
+        """Exporta el resumen de la orden al archivo data>orders.csv.
+        Construye un DataFrame de pandas a partir de un diccionario y lo 
+        guarda en disco mediante CSVFileManager.write()"""
+        df_order = pd.DataFrame([{
+            "cashier_dni": order.cashier.dni,
+            "customer_dni": order.customer.dni,
+            "datetime": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "total": order.calculateTotal(),
+        }])
+        CSVFileManager("data/orders.csv").write(df_order)
+
+    # Punto 3: preparar la orden
     def prepare_order(self):
-        """Ejecuta el flujo completo de la orden"""
+        """Ejecuta paso a paso la creación, visualización y guardado.
+        Sigue el diseño algorítmico secuencial del apartado 1a: entrada de
+        datos, validación, procesamiento en Order y salida por pantalla y CSV.
+        """
         cashier = self.find_cashier_by_dni()
         if cashier == "":
             return
@@ -234,9 +266,28 @@ class PrepareOrder: #Clase principal que gestiona el pedido
             order.add(product)
 
         order.show()
+        self.save_order(order)
+        return True
+
+    def ask_order_again(self) -> bool:
+        """Pregunta si se quiere hacer otra orden.
+        Si pulsa 1, devuelve True y el usuario vuelve al menú 
+        Si pulsa 2, sale completamente
+        """
+        while True:
+            print("Do you want to order again?")
+            print("Press 1 if you want to order again (back to the menu)")
+            print("Press 2 to finish (exit)")
+            option = input("Select an option: ").strip()
+            if option == "1":
+                return True
+            elif option == "2":
+                return False
+            else:
+                print("Invalid option. Try again.")
 
     def menu(self):
-        """Muestra el menú principal hasta que el usuario decida salir."""
+        # Gestiona el menú principal de navegación mediante while True
         while True:
             print("--- MENU ---")
             print("1. New order")
@@ -247,7 +298,9 @@ class PrepareOrder: #Clase principal que gestiona el pedido
 
             option = input("Select an option: ").strip()
             if option == "1":
-                self.prepare_order()
+                if self.prepare_order() and not self.ask_order_again():
+                    print("Goodbye!")
+                    break
             elif option == "2":
                 self.find_cashier_by_dni()
             elif option == "3":
@@ -264,3 +317,9 @@ class PrepareOrder: #Clase principal que gestiona el pedido
 if __name__ == "__main__":
     app = PrepareOrder()
     app.menu()
+
+# python prepare_order.py
+# cd python-b1-proyecto-final
+
+
+
