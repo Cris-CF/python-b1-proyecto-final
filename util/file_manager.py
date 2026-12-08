@@ -3,9 +3,8 @@ import os
 
 class CSVFileManager:
   """Gestiona la lectura y escritura de archivos CSV mediante DataFrames.
-
-    Mantiene una alta cohesión (apartado 5a) al encargarse únicamente de la
-    entrada y salida de archivos (apartado 4d) apoyándose en pandas (6c).
+    Mantiene una alta cohesión (visto en el tema 5a) al encargarse únicamente 
+    de la entrada y salida de archivos (apartado 4d) apoyándose en pandas (6c)
     """
   
   def __init__(self,path: str):
@@ -17,10 +16,8 @@ class CSVFileManager:
   
   def write(self,dataFrame): 
     """Guarda o añade registros al archivo CSV en modo append ('a').
-
-        Comprueba con os.path.isfile (apartado 6c) si el fichero ya existe
-        para escribir la cabecera solo la primera vez y no duplicarla.
-        """
+        Comprueba con os.path.isfile si el fichero ya existe para escribir 
+        la cabecera solo la primera vez y no duplicarla """
     file_exists = os.path.isfile(self.path) 
     dataFrame.to_csv(
       self.path,

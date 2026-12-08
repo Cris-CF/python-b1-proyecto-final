@@ -117,11 +117,11 @@ from util import *
 class PrepareOrder:
     """Clase principal que coordina la lectura de datos y la toma de pedidos.
 
-    Siguiendo los principios de modularidad y bajo acoplamiento, delega 
+    Siguiendo los principios de modularidad y bajo acoplamiento, delega
     la lectura de CSV, la conversión de objetos y el cálculo de órdenes 
     a sus respectivos paquetes """
 
-    def __init__(self):  
+    def __init__(self):
         #lee los csv desde el directorio 'data' y los convierte en objetos
         df_cashiers = CSVFileManager("data/cashiers.csv").read()
         df_customers = CSVFileManager("data/customers.csv").read()
@@ -159,7 +159,7 @@ class PrepareOrder:
             ).strip()
             if dni == "0":
                 print("Operation cancelled.")
-                return '' # sale del bucle
+                return '' # sale del bucle y de la función
             for cashier in self.cashiers:
                 if cashier.dni == dni:
                     print(cashier.describe())
@@ -168,7 +168,7 @@ class PrepareOrder:
 
     def find_customer_by_dni(self) -> Customer:
         """Busca un cliente por DNI; devuelve '' si se cancela con '0'.
-        Utiliza un bucle while True para repetir la consulta hasta encontrar 
+        Utiliza un bucle while True para repetir la consulta hasta encontrar
         una coincidencia o recibir '0' para volver al menu """
         while True:
             dni = input(
@@ -191,14 +191,13 @@ class PrepareOrder:
 
     def select_products(self) -> list:
         """Permite seleccionar varios productos introduciendo su ID hasta
-    que el usuario decida finalizar pulsando 0.
-    Utiliza estructuras de control para recorrer los productos, comprobar 
-    si existe el ID introducido y gestionar la selección mediante break y 
-    continue """
+        que el usuario decida finalizar pulsando 0.
+        Recorre la lista de productos para comprobar si existe el ID y utiliza 
+        break para finalizar la selección. """
         selected_products = []
         while True:
             product_id = input(
-                "Introduce product id (0 to finish selection): "
+                "Please introduce product id (0 to finish selection)"
             ).strip().upper()
             if product_id == "0":
                 # Sale del bucle y devuelve la lista a prepare_order:
@@ -214,17 +213,7 @@ class PrepareOrder:
                 print(found_product.describe())
                 selected_products.append(found_product)
             else:
-                print("Product not found. Try again or press 0 to finish")
-                continue
-
-            answer = input(
-                "Please type a code if you want to add another product or press 0 to exit: "
-            ).strip().lower()
-            if answer == "0":
-                # Finaliza la selección para calcular el total y volver al menú
-                break
-            else:
-                print("Please type a correct product code or press 0 to exit")
+                print("Product not found. Try again (0 to finish).")
 
         return selected_products
 
@@ -271,7 +260,7 @@ class PrepareOrder:
 
     def ask_order_again(self) -> bool:
         """Pregunta si se quiere hacer otra orden.
-        Si pulsa 1, devuelve True y el usuario vuelve al menú 
+        Si pulsa 1, devuelve True y el usuario vuelve al menú
         Si pulsa 2, sale completamente
         """
         while True:
@@ -313,13 +302,12 @@ class PrepareOrder:
             else:
                 print("Invalid option. Try again.")
 
-
+# Punto de entrada principal. Evita ejecutar el menú si el módulo se importa
 if __name__ == "__main__":
     app = PrepareOrder()
     app.menu()
 
-# python prepare_order.py
-# cd python-b1-proyecto-final
+
 
 
 
